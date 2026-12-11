@@ -193,6 +193,12 @@
   @keyframes mcycle{0%{opacity:0;transform:translateY(14px)}6%{opacity:1;transform:translateY(0)}44%{opacity:1;transform:translateY(0)}50%{opacity:0;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-10px)}}
   @keyframes mkey{0%,10%{font-variation-settings:"wght" 480;color:var(--ism-color-foreground);background-size:0% 38%}22%{font-variation-settings:"wght" 900;color:var(--ism-color-accent);background-size:100% 38%}44%{font-variation-settings:"wght" 900;color:var(--ism-color-accent);background-size:100% 38%}50%,100%{font-variation-settings:"wght" 480;color:var(--ism-color-foreground);background-size:0% 38%}}
   @media(prefers-reduced-motion:reduce){.mline{position:static;opacity:1;animation:none;margin:8px 0}.mline .key{animation:none;font-variation-settings:"wght" 860;color:var(--ism-color-accent);background-size:100% 38%}.motion{display:block}}
+  .prize{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ism-color-foreground);color:var(--ism-color-background);border-radius:6px;padding:22px 26px}
+  .prize .amt{font-family:var(--display);font-size:clamp(34px,4.6vw,52px);line-height:1;letter-spacing:-.03em;font-variation-settings:"wght" 860;color:var(--ism-color-4)}
+  .prize .pt{font-family:var(--display);font-size:20px;font-variation-settings:"wght" 760}
+  .prize .ps{font-size:14px;opacity:.8;margin-top:4px}
+  .prize-chip{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;padding:7px 13px;border-radius:999px;background:var(--ism-color-foreground);color:var(--ism-color-background);font-variation-settings:"wght" 640}
+  .prize-chip b{color:var(--ism-color-4);font-variation-settings:"wght" 860}
   .demo{background:#eef2e9;border-bottom:1px solid var(--ism-color-border);color:#55594f;font-size:12.5px;text-align:center;padding:7px 12px}
   footer{border-top:1px solid var(--ism-color-border);padding:26px 0;color:var(--ism-color-muted);font-size:13px;line-height:1.6}
 </style>
@@ -297,6 +303,8 @@ function steps(cur){
   const ss=["신청","심사","투표","종료"], lb={"신청":"제안 접수","심사":"내부 심사","투표":"온라인 투표","종료":"결과 발표"}, idx=ss.indexOf(cur), trial=cur==="체험";
   return `<div class="steps">${ss.map((s,i)=>`<div class="step ${i<idx?"done":""} ${i===idx||(trial&&(i===0||i===2))?"active":""}"><div class="n">0${i+1}</div><div class="t">${lb[s]}</div></div>`).join("")}</div>${trial?`<div class="badge" style="margin-top:-18px;margin-bottom:18px"><span class="pip"></span>체험 모드 · 제안 접수와 온라인 투표가 동시에 열려 있습니다</div>`:""}`;
 }
+const prizeText=()=>`최종 선정 ${CONFIG.PRIZE.count}명에게 각 ${CONFIG.PRIZE.amount} 상금`;
+const prizeBanner=()=>`<div class="prize"><div class="amt">${esc(CONFIG.PRIZE.amount)}</div><div><div class="pt">최종 선정 제안 ${CONFIG.PRIZE.count}건 · 제안자 ${CONFIG.PRIZE.count}명에게 각 ${esc(CONFIG.PRIZE.amount)} 상금</div><div class="ps">내부 심사와 온라인 투표를 거쳐 최종 선정된 제안자에게 드립니다. 선정 제안은 협회 정책건의 과제로 검토·추진합니다.</div></div></div>`;
 const secttl=(n,t)=>`<div class="secttl"><span class="n">${n}</span><h2>${t}</h2></div>`;
 
 /* ================= 홈 ================= */
@@ -315,6 +323,7 @@ function viewHome(view){
         <p class="lead" style="margin-top:18px">우리협회 회원이시면 <b>대시민 복지정책</b>과 <b>처우개선</b> 정책을 제안할 수 있습니다. 여러분의 목소리가 정책이 될 수 있도록 많은 제안 부탁드립니다.</p>
         <p class="lead">접수된 제안은 공개 목록에 게시되고, 내부 심사 및 온라인투표를 거쳐 협회의 정책건의 과제로 이어집니다.</p>
         <div class="toolbar" style="margin-top:22px">${cta}</div>
+        <div class="prize-chip">🏆 ${esc(prizeText())} <b>총 ${CONFIG.PRIZE.count}명</b></div>
         ${CONFIG.PERIOD?`<div class="small muted">접수기간 ${esc(CONFIG.PERIOD)}</div>`:""}
       </div>
       <div class="glyphbox"><div class="motion" aria-label="사회복지사의 목소리를 정책으로, 사회복지사의 열정을 권리로">
@@ -338,6 +347,7 @@ function viewHome(view){
         <div class="card c4"><div class="counter">02</div><h3 style="margin:6px 0 8px">내부 심사</h3><p class="small">정책위원회 내부 심사를 거쳐 온라인 투표에 부칠 후보 ${N}건을 선정합니다.</p></div>
         <div class="card c4"><div class="counter">03</div><h3 style="margin:6px 0 8px">온라인 투표와 선정</h3><p class="small">${c.투표자격==="누구나"?"온라인 투표는 1인 1회 참여하며, 1인당":"회비납부 회원 1인당"} ${K}건을 선택하고, 내부 심사 결과와 온라인 투표 결과를 5:5로 합산해 최종 제안을 선정합니다. 선정 제안은 협회 정책건의 과제로 검토·추진합니다.</p></div>
       </div>
+      ${prizeBanner()}
       ${CONFIG.SCHEDULE.length?`<div class="card"><div class="info">${CONFIG.SCHEDULE.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</div></div>`:""}
     </section>`;
   window.dispatchEvent(new Event("scroll"));
@@ -413,6 +423,7 @@ function viewApply(view){
     <div class="eyebrow">제안 접수</div>
     <h1 class="morph" data-from="440" data-to="760" style="font-size:clamp(30px,4vw,44px)">정책을 <b>제안합니다</b></h1>
     <p class="lead" style="margin-top:12px">전문적인 정책보고서가 아니어도 괜찮습니다. 현장에서 본 문제와 바꾸고 싶은 방향을 구체적으로 적어주세요. 작성 중인 내용은 이 기기에 자동 임시저장됩니다.</p>
+    <div style="margin-top:18px">${prizeBanner()}</div>
     <form id="applyForm" onsubmit="return false" class="stack" style="margin-top:28px">
       <div class="card">${secttl("01","제안분야 선택")}<p class="secdesc">먼저 제안이 속한 분야를 고릅니다. 처우개선은 세부분야까지 선택합니다.</p>
         ${PROPOSAL.filter(p=>p[1]==="field"||p[1]==="subfield").map(p=>fieldHtml(...p)).join("")}</div>
@@ -701,7 +712,7 @@ async function renderFinalPublic(view){
   let all=[]; if(SUPA){ try{ const rows=await sbGet("pp_settings?id=eq.1&select=results"); all=(rows&&rows[0]&&rows[0].results)||[]; }catch(e){} } else { const r=await apiGet("results"); all=r.results||[]; }
   const res=all.filter(x=>x.시상);
   if(!res.length){ view.innerHTML=`<div class="card"><h2>결과를 준비 중입니다</h2><p class="muted">잠시 후 다시 확인해 주세요.</p><button class="btn ghost" onclick="go('')">처음으로</button></div>`; return; }
-  view.innerHTML=`<div class="eyebrow">최종 결과</div><h1 style="font-size:clamp(30px,4vw,44px)">선정된 <b>정책제안</b></h1><p class="lead" style="margin-top:12px">내부 심사 결과와 온라인 투표 결과를 합산한 최종 결과입니다. 선정 제안은 협회 정책건의 과제로 검토·추진합니다.</p>
+  view.innerHTML=`<div class="eyebrow">최종 결과</div><h1 style="font-size:clamp(30px,4vw,44px)">선정된 <b>정책제안</b></h1><p class="lead" style="margin-top:12px">내부 심사 결과와 온라인 투표 결과를 합산한 최종 결과입니다. 선정 제안은 협회 정책건의 과제로 검토·추진합니다.</p><div class="prize-chip" style="margin-top:6px">🏆 선정 제안자 ${CONFIG.PRIZE.count}명에게 각 <b>${esc(CONFIG.PRIZE.amount)}</b> 상금</div>
     <div class="stack" style="margin:22px 0">${res.map(x=>`<div class="rankcard"><div class="no">${esc(x.시상)}</div><div><span class="chip">${esc(x.제안분야)}</span>${x.세부분야?` <span class="chip sub">${esc(x.세부분야)}</span>`:""} <b style="font-size:17px;font-variation-settings:'wght' 720">${esc(x.제안명)}</b><div class="help" style="margin:4px 0 0">${esc(x.한줄요약||"")}</div></div><div class="score"><b>${x.최종점수}</b><div class="help" style="margin:0">최종점수</div></div></div>`).join("")}</div>
     <button class="btn ghost" onclick="go('')">처음으로</button>`;
 }
@@ -730,7 +741,7 @@ function demoVoteStats(){ const counts={}, seen=new Set(); DEMO_DB.votes.forEach
 function demoResults(){ const f=DEMO_DB.finalists; if(!f.length) return []; const r2=n=>Math.round(n*100)/100, vs=demoVoteStats();
   const rows=f.map(id=>{ const it=DEMO_DB.items.find(i=>i.신청ID===id); const s=Object.values(DEMO_DB.scores[id]||{}).map(x=>x.합계); const jp=s.length?s.reduce((a,b)=>a+b,0)/s.length:0; const votes=vs.counts[id]||0, rate=vs.voters?votes/vs.voters:0;
     return {신청ID:id,제안명:it.제안명,제안분야:it.제안분야,세부분야:it.세부분야,한줄요약:it.한줄요약,심사위원수:s.length,위원회점수:r2(jp),득표수:votes,득표율:r2(rate*100),투표점수:r2(rate*50),최종점수:r2(jp+rate*50),유효투표자:vs.voters}; }).sort((a,b)=>b.최종점수-a.최종점수);
-  rows.forEach((r,i)=>{ r.순위=i+1; r.시상=i<3?(i+1)+"위":(i<5?"장려":""); }); return rows; }
+  rows.forEach((r,i)=>{ r.순위=i+1; r.시상=i<CONFIG.PRIZE.count?"선정":""; }); return rows; }
 async function mockApi(action,b){
   await new Promise(r=>setTimeout(r,220)); const D=DEMO_DB, cfg={행사명:D.name,단계:D.stage,본선개수:D.N,투표선택수:D.K,투표자격:D.Q};
   switch(action){
