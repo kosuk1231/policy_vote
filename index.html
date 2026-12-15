@@ -199,6 +199,8 @@
   .prize .ps{font-size:14px;opacity:.8;margin-top:4px}
   .prize-elig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;width:100%;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
   .prize-elig div{display:grid;grid-template-columns:72px 1fr;gap:10px;font-size:14.5px;line-height:1.5}
+  .prize-elig .full{grid-column:1/-1}
+  .gift{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--ism-color-border);border-left:4px solid var(--ism-color-accent);border-radius:6px;padding:12px 16px;font-size:15px;font-variation-settings:"wght" 620}
   .prize-elig dt{color:var(--ism-color-4);font-variation-settings:"wght" 760} .prize-elig dd{margin:0}
   @media(max-width:720px){.prize-elig{grid-template-columns:1fr}}
   .prize-chip{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;padding:7px 13px;border-radius:999px;background:var(--ism-color-foreground);color:var(--ism-color-background);font-variation-settings:"wght" 640}
@@ -227,7 +229,8 @@ const CONFIG = {
   SCHEDULE: [],                                      // [["제안 접수","11. 2. ~ 11. 30."],["내부 심사","12. 4."],...] 비우면 숨김
   PRIZE: { count: 5, amount: "10만원",                 // 시상: 최종 선정 제안 수 · 1인 상금
            target: "2026년 서울특별시사회복지사협회 회비납부 회원",   // 선정(시상) 대상
-           voters: "서울 사회복지사 및 시민 누구나 · 1인 1투표" },     // 투표 자격
+           voters: "서울 사회복지사 및 시민 누구나 · 1인 1투표",      // 투표 자격
+           gift: "응모자 전원에게 소정의 모바일 기프티콘을 드립니다" },  // 참여 선물(비우면 숨김)
   VOTE_METHODS: ["kakao"],                           // 온라인 투표 본인확인 방식: ["kakao"] | ["sms"] | ["kakao","sms"]  ※ 둘 다 켜면 한 사람이 최대 2회 참여 가능
 };
 const DEMO = CONFIG.GAS_URL.indexOf("붙여넣기") >= 0;
@@ -311,7 +314,7 @@ function steps(cur){
   return `<div class="steps">${ss.map((s,i)=>`<div class="step ${i<idx?"done":""} ${i===idx||(trial&&(i===0||i===2))?"active":""}"><div class="n">0${i+1}</div><div class="t">${lb[s]}</div></div>`).join("")}</div>${trial?`<div class="badge" style="margin-top:-18px;margin-bottom:18px"><span class="pip"></span>체험 모드 · 제안 접수와 온라인 투표가 동시에 열려 있습니다</div>`:""}`;
 }
 const prizeText=()=>`최종 선정 ${CONFIG.PRIZE.count}명에게 각 ${CONFIG.PRIZE.amount} 상금`;
-const prizeBanner=()=>`<div class="prize"><div class="amt">${esc(CONFIG.PRIZE.amount)}</div><div><div class="pt">최종 선정 제안 ${CONFIG.PRIZE.count}건 · 제안자 ${CONFIG.PRIZE.count}명에게 각 ${esc(CONFIG.PRIZE.amount)} 상금</div><div class="ps">내부 심사와 온라인 투표를 거쳐 최종 선정된 제안자에게 드립니다. 선정 제안은 협회 정책건의 과제로 검토·추진합니다.</div></div><dl class="prize-elig"><div><dt>선정 대상</dt><dd>${esc(CONFIG.PRIZE.target)}</dd></div><div><dt>투표 자격</dt><dd>${esc(CONFIG.PRIZE.voters)}</dd></div></dl></div>`;
+const prizeBanner=()=>`<div class="prize"><div class="amt">${esc(CONFIG.PRIZE.amount)}</div><div><div class="pt">최종 선정 제안 ${CONFIG.PRIZE.count}건 · 제안자 ${CONFIG.PRIZE.count}명에게 각 ${esc(CONFIG.PRIZE.amount)} 상금</div><div class="ps">내부 심사와 온라인 투표를 거쳐 최종 선정된 제안자에게 드립니다. 선정 제안은 협회 정책건의 과제로 검토·추진합니다.</div></div><dl class="prize-elig"><div><dt>선정 대상</dt><dd>${esc(CONFIG.PRIZE.target)}</dd></div><div><dt>투표 자격</dt><dd>${esc(CONFIG.PRIZE.voters)}</dd></div>${CONFIG.PRIZE.gift?`<div class="full"><dt>참여 선물</dt><dd>🎁 ${esc(CONFIG.PRIZE.gift)}</dd></div>`:""}</dl></div>`;
 const secttl=(n,t)=>`<div class="secttl"><span class="n">${n}</span><h2>${t}</h2></div>`;
 
 /* ================= 홈 ================= */
@@ -442,6 +445,7 @@ function viewApply(view){
       <div class="card">${secttl("04","확인 및 동의")}
         ${CONSENTS.map(([k,t,d])=>`<label class="chkrow" id="row_${k}"><input type="checkbox" id="c_${k}"><div><b class="req">${t}</b><small>${d}${k==="개인정보동의"?` <a onclick="event.preventDefault();event.stopPropagation();openPrivacy()">개인정보 처리 지침 보기 ↗</a>`:""}</small></div></label>`).join("")}</div>
       <div class="card">${secttl("05","제출")}<div id="applyMsg"></div>
+        ${CONFIG.PRIZE.gift?`<div class="gift" style="margin:0 0 14px">🎁 <span>${esc(CONFIG.PRIZE.gift)}</span></div>`:""}
         <p class="help" style="margin:0 0 12px">「입력내용 확인」을 누르면 누락 항목을 알려드리고, 내용을 한 번 더 확인한 뒤 제출합니다.</p>
         <div class="toolbar" style="margin:0"><button class="btn accent" type="button" onclick="openReview()">입력내용 확인</button><button class="btn ghost" type="button" onclick="go('')">취소</button></div>
         <div class="draft" id="draftBar"></div></div>
